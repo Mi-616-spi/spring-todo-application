@@ -6,11 +6,18 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.todo.dto.TodoRequest;
 import com.example.todo.model.TodoModel;
 import com.example.todo.repository.TodoRepository;
+
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+
+import org.springframework.data.domain.Sort;
 
 @Service
 public class TodoServiceImpl implements TodoService {
@@ -60,8 +67,15 @@ public class TodoServiceImpl implements TodoService {
     }
 
     @Override
-        public void deleteTodo(Long id) {
-        TodoModel todo = getTodoModel(id);
-        todoRepository.delete(todo);
+    public void deleteTodo(Long id) {
+    TodoModel todo = getTodoModel(id);
+    todoRepository.delete(todo);
+    }
+
+    @GetMapping
+    public Page<TodoModel> pagination(
+    @PageableDefault(page = 0,size = 5,sort = "id",
+    direction = Sort.Direction.ASC) Pageable pageable) {
+    return todoRepository.findAll(pageable);
     }
 }
